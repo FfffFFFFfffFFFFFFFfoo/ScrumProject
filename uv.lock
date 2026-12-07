@@ -93,6 +93,12 @@ wheels = [
 ]
 
 [[package]]
+name = "common"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/eb/b2/c900168d36abd28b1b08a81387835eff8b574bc6c2e9fefb5c4a38135d94/common-0.1.2.tar.gz", hash = "sha256:3dfa982670abefc870043b239eaa0ecd860be7aa952b1931c1356b426ff8c76a", size = 3541, upload-time = "2016-05-19T14:38:59.454Z" }
+
+[[package]]
 name = "coverage"
 version = "7.17.5"
 source = { registry = "https://pypi.org/simple" }
@@ -500,6 +506,7 @@ name = "yandex-music-backup"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "common" },
     { name = "platformdirs" },
     { name = "pydantic" },
     { name = "rich" },
@@ -518,6 +525,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "common", specifier = ">=0.1.2" },
     { name = "platformdirs", specifier = "==4.14.7" },
     { name = "pydantic", specifier = "==2.14.3" },
     { name = "rich", specifier = "==15.0.0" },
