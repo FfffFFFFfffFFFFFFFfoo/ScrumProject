@@ -2,9 +2,13 @@ from pathlib import Path
 from typing import cast
 from unittest.mock import MagicMock
 
+import pytest
+
+from yandex_music_backup.modules.config.application.constants import ConfigSectionName
 from yandex_music_backup.modules.config.application.exceptions import ConfigNotFoundError
 from yandex_music_backup.modules.config.application.models import (
     AppConfig,
+    BackupConfig,
 )
 from yandex_music_backup.modules.config.application.ports import ConfigRepository
 from yandex_music_backup.modules.config.application.services import ConfigService
@@ -96,17 +100,53 @@ class TestUpdateConfig:
         self,
         config_service: ConfigService,
         config_repository: ConfigRepository,
-    ) -> None: ...
+    ) -> None:
+        expected_config = AppConfig(backup=BackupConfig())
+
+        mock_load = cast(MagicMock, config_repository.load)
+        mock_load.return_value = AppConfig()
+
+        mock_save = cast(MagicMock, config_repository.save)
+
+        result = config_service.update_config(ConfigSectionName.BACKUP)
+
+        assert result == expected_config
+        mock_load.assert_called_once()
+        mock_save.assert_called_once_with(expected_config)
 
     def test_replaces_backup_config_values(
         self,
         config_service: ConfigService,
         config_repository: ConfigRepository,
         tmp_path: Path,
-    ) -> None: ...
+    ) -> None:
+        expected_config = AppConfig(
+            backup=BackupConfig(directory=tmp_path),
+        )
 
-    def test_rejects_unsupported_section(
+        mock_load = cast(MagicMock, config_repository.load)
+        mock_load.return_value = AppConfig()
+
+        mock_save = cast(MagicMock, config_repository.save)
+
+        result = config_service.update_config(
+            ConfigSectionName.BACKUP,
+            directory=tmp_path,
+        )
+
+        assert result == expected_config
+        mock_save.assert_called_once_with(expected_config)
+
+    def test_rejects_unknown_section_name(
         self,
         config_service: ConfigService,
         config_repository: ConfigRepository,
-    ) -> None: ...
+    ) -> None:
+        mock_load = cast(MagicMock, config_repository.load)
+        mock_save = cast(MagicMock, config_repository.save)
+
+        with pytest.raises(ValueError, match="Unknown config section:"):
+            config_service.update_config(cast(ConfigSectionName, "unknown"))
+
+        mock_load.assert_not_called()
+        mock_save.assert_not_called()
