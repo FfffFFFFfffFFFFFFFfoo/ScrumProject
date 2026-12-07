@@ -1,5 +1,10 @@
 from pathlib import Path
+from typing import LiteralString
 
+import pytest
+from pydantic import ValidationError
+
+from yandex_music_backup.modules.config.application.exceptions import ConfigValidationCode
 from yandex_music_backup.modules.config.application.models import BackupConfig
 
 
@@ -20,6 +25,24 @@ class TestBackupConfig:
 
         assert config.directory == path
 
-    def test_rejects_relative_path(self) -> None: ...
+    def test_rejects_relative_path(self) -> None:
+        with pytest.raises(ValidationError) as exc_info:
+            BackupConfig(directory=Path("relative/path"))
 
-    def test_rejects_file(self, tmp_path: Path) -> None: ...
+        self._assert_error_code(exc_info, ConfigValidationCode.RELATIVE_PATH)
+
+    def test_rejects_file(self, tmp_path: Path) -> None:
+        file_path = tmp_path / "file.txt"
+        file_path.touch()
+
+        with pytest.raises(ValidationError) as exc_info:
+            BackupConfig(directory=file_path)
+
+        self._assert_error_code(exc_info, ConfigValidationCode.NOT_DIRECTORY)
+
+    @staticmethod
+    def _assert_error_code(
+        exc_info: pytest.ExceptionInfo[ValidationError],
+        expected_code: LiteralString,
+    ) -> None:
+        assert exc_info.value.errors()[0]["type"] == expected_code
