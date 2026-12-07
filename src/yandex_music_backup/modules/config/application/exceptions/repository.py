@@ -1,4 +1,7 @@
-class ConfigRepositoryError(Exception):
+from yandex_music_backup.modules.config.application.exceptions.base import ConfigError
+
+
+class ConfigRepositoryError(ConfigError):
     """Ошибка при выполнении операции с репозиторием конфигурации"""
 
 
@@ -12,10 +15,6 @@ class ConfigFormatError(ConfigRepositoryError):
 
 class ConfigReadError(ConfigRepositoryError):
     """Не удалось прочитать конфигурацию"""
-
-
-class ConfigValidationError(ConfigRepositoryError):
-    """Данные конфигурации не прошли проверку"""
 
 
 class ConfigWriteError(ConfigRepositoryError):
