@@ -1,6 +1,6 @@
 from functools import cached_property
 
-from yandex_music_backup.core.paths import CONFIG_FILE
+from yandex_music_backup.bootstrap.paths import CONFIG_FILE
 from yandex_music_backup.modules.config.application.services import ConfigService
 from yandex_music_backup.modules.config.infrastructure.persistence.json import (
     JsonConfigRepository,
