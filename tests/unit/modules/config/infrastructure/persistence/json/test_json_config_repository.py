@@ -5,7 +5,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from yandex_music_backup.modules.config.application.exceptions import ConfigNotFoundError
-from yandex_music_backup.modules.config.application.models import AppConfig
+from yandex_music_backup.modules.config.application.models import AppConfig, BackupConfig
 from yandex_music_backup.modules.config.infrastructure.persistence.json import (
     JsonConfigRepository,
 )
@@ -91,3 +91,14 @@ class TestSaveJsonConfig:
 
         with pytest.raises(JsonConfigWriteError):
             json_config_repository.save(AppConfig())
+
+    def test_save_raises_validation_error(
+        self, json_config_repository: JsonConfigRepository
+    ) -> None:
+        backup = BackupConfig.model_construct(
+            directory=Path("relative/path"),
+        )
+        config = AppConfig.model_construct(backup=backup)
+
+        with pytest.raises(JsonConfigValidationError):
+            json_config_repository.save(config)
