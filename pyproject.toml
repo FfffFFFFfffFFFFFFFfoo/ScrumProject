@@ -3,6 +3,7 @@ name = "yandex-music-backup"
 version = "0.1.0"
 requires-python = "==3.14.*"
 dependencies = [
+    "common>=0.1.2",
     "platformdirs==4.14.7",
     "pydantic==2.14.3",
     "rich==15.0.0",
