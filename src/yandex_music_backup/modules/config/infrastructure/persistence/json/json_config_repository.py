@@ -26,21 +26,30 @@ class JsonConfigRepository(ConfigRepository):
                 data = json.load(file)
 
         except FileNotFoundError as error:
-            raise JsonConfigNotFoundError(self._path) from error
+            raise JsonConfigNotFoundError() from error
 
         except json.JSONDecodeError as error:
-            raise JsonConfigFormatError(self._path) from error
+            raise JsonConfigFormatError() from error
 
         except (OSError, UnicodeDecodeError) as error:
-            raise JsonConfigReadError(self._path) from error
+            raise JsonConfigReadError() from error
 
         try:
             return AppConfig.model_validate(data)
 
         except ValidationError as error:
-            raise JsonConfigValidationError(self._path) from error
+            codes = tuple(item["type"] for item in error.errors())
+            raise JsonConfigValidationError(codes) from error
 
     def save(self, config: AppConfig) -> None:
+        try:
+            config = AppConfig.model_validate(
+                config.model_dump(mode="python"),
+            )
+        except ValidationError as error:
+            codes = tuple(item["type"] for item in error.errors())
+            raise JsonConfigValidationError(codes) from error
+
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -53,4 +62,4 @@ class JsonConfigRepository(ConfigRepository):
                 )
 
         except OSError as error:
-            raise JsonConfigWriteError(self._path) from error
+            raise JsonConfigWriteError() from error
