@@ -1,0 +1,19 @@
+from typer import Typer
+
+from yandex_music_backup.common.cli import CliIO
+from yandex_music_backup.core.types import Provider
+from yandex_music_backup.modules.config.application.services import ConfigService
+from yandex_music_backup.modules.config.presentation.cli.commands.set.backup import (
+    create_backup_cli,
+)
+
+
+def create_set_cli(
+    config_service_provider: Provider[ConfigService],
+    cli_io_provider: Provider[CliIO],
+) -> Typer:
+    cli = Typer(no_args_is_help=True)
+
+    cli.add_typer(create_backup_cli(config_service_provider, cli_io_provider), name="backup")
+
+    return cli
